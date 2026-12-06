@@ -1,0 +1,10 @@
+{
+  "close": "Close notification",
+  "fallbacks": {
+    "success": "Operation completed successfully.",
+    "create": "Created successfully.",
+    "delete": "Deleted successfully.",
+    "error": "Something went wrong. Please try again.",
+    "info": "Notice"
+  }
+}

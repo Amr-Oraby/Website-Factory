@@ -1,0 +1,91 @@
+# Next.js Storefront & Service Site: Project Rules
+
+Reusable engineering rules for customer-facing Next.js applications (e-commerce storefronts, marketplaces, service & booking portals). Keep code **simple, readable, and consistent**.
+
+---
+
+## 1. Read-On-Demand Rule Index (Context Hygiene)
+
+Do **not** load every rule file upfront. Inspect the current task and read **only** the relevant guides:
+
+| Condition / Task | File to Read |
+| :--- | :--- |
+| Integrating backend APIs, `js-cookie` auth, React Query hooks, or `serverFetch` | [docs/agent-rules/api-and-auth.md](docs/agent-rules/api-and-auth.md) |
+| Building forms (`react-hook-form`, `zod`, `FormData` file uploads) | [docs/agent-rules/forms-and-validation.md](docs/agent-rules/forms-and-validation.md) |
+| Composing pages, URL filters/sorting/pagination, UI/RTL, or SEO | [docs/agent-rules/pages-and-filtering.md](docs/agent-rules/pages-and-filtering.md) |
+| **ONLY if** project has e-commerce flows (`cart`, `wishlist`, `checkout`, `orders`, `coupons`) | [docs/agent-rules/ecommerce-features.md](docs/agent-rules/ecommerce-features.md) |
+| Building core modules (`auth`, `home`, `catalog`, `cart`/`payments`, `profile`, `notifications`) | [docs/agent-rules/core-modules.md](docs/agent-rules/core-modules.md) |
+| Delegating features to subagents, model routing, or quick task reviews | [docs/agent-rules/orchestrator-workflow.md](docs/agent-rules/orchestrator-workflow.md) |
+| Visual design, tokens, typography, or RTL rules (if present) | `DESIGN.md` (takes precedence for UI/styling) |
+| Backend endpoints & live JSON schemas (if present) | `docs/api-audit/` |
+| Business rules & state transitions (if present) | `docs/BRD-ai.md` |
+| Active specs, task state, & logs | `openspec/`, `feature_list.json`, `.ai/progress.log` |
+
+---
+
+## 2. Universal Core Rules
+
+- **Simplicity first:** Write straightforward, readable code. No unnecessary abstractions or over-engineering.
+- **Server by default:** Pages are Server Components by default. Use `"use client"` only on small interactive islands, never the whole page.
+- **Functional components only:** Always use `export function MyComponent(props: MyProps)`. Never use `React.FC` or `React.FunctionComponent`.
+- **Never guess backend data:** Always verify real endpoints and JSON response shapes (from `docs/api-audit/` or Postman) before writing types or API code.
+- **Next.js 15+ async params:** Page `params` and `searchParams` are Promises and MUST be awaited (`const { id } = await params;`).
+- **Motion:** Use `framer-motion` presets from `@/lib/motion` or CSS transitions; respect `prefers-reduced-motion`.
+
+---
+
+## 3. Feature Folder Structure & Parallel Worktrees
+
+Every feature lives in `features/[feature-name]/` (e.g., `auth`, `profile`, `home`, `categories`, `products`, `cart`, `checkout`, `notifications`):
+
+```text
+features/[feature-name]/
+├── components/     # Feature-specific UI components
+├── api.ts          # API functions via apiClient (omit for unauthenticated server features)
+├── hooks.ts        # React Query hooks (omit for unauthenticated server features)
+├── types.ts        # Exact backend & component types (always required)
+├── utils.ts        # Feature helpers (keep components & pages thin)
+├── seo.ts          # generateMetadata helpers & JSON-LD
+└── schemas.ts      # Zod schemas (ONLY if the feature has a form)
+```
+
+- Shared, feature-agnostic UI lives in `components/ui/` and `components/layout/`.
+- Avoid importing components across different `features/*/components/` folders; compose them in pages instead.
+- **Server-Side Unauthenticated Exception:** Public server-rendered features (e.g., `home`, `categories`, `about`) fetch directly in Server Components via `serverFetch('endpoint')` and omit `api.ts` / `hooks.ts`.
+- **Parallel Worktree Rule:** Never edit shared files (`app/globals.css`, `i18n/request.ts`, shared layout) from parallel feature worktrees.
+
+---
+
+## 4. Split Translations (`next-intl`) & User Feedback
+
+- **Split Namespaces:** Translations live in `messages/{locale}/{feature}.json` (e.g., `messages/en/auth.json`, `messages/ar/auth.json`). Register new namespaces in `i18n/request.ts` before fanning out worktrees.
+- **CRITICAL (`MISSING_MESSAGE`):** Add translation keys to **BOTH** `messages/ar/{feature}.json` and `messages/en/{feature}.json` before building UI.
+- Use `getTranslations` / `getLocale` from `next-intl/server` in async Server Components, and `useTranslations` in Client Components only.
+- **User feedback:** Use `@/lib/toast` (`toast.create`, `toast.delete`, `toast.success`, `toast.error`, `toast.info`) on every API mutation, and handle loading, error, and empty states in every query-driven component.
+
+---
+
+## 5. Verification & Git Workflow
+
+Before marking any task complete:
+1. Run `npm run typecheck`, `npm run lint`, and `npm run build` with 0 errors.
+2. Run relevant Playwright tests (`npm run test:e2e`) and log results to `.ai/test-results.log`.
+3. Commit with a conventional message (`feat: ...`, `fix: ...`) and append progress to `.ai/progress.log`.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
