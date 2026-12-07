@@ -12,11 +12,11 @@ A fast, **low-token**, low-overhead workflow for shipping repeated client storef
 flowchart TD
     B["BASE REPO (Built Once)\nStarter Code + docs/agent-rules/*.md + Global Skills & Hooks"] --> S1
 
-    S1["Step 1: Feed Ground Truth (Day 0)\nFigma (<= 8 reads) -> DESIGN.md + globals.css\nPostman -> docs/api-audit/*\nBrief -> docs/BRD-ai.md"] --> S2
+    S1["Step 1: Feed Ground Truth (Day 0)\nFigma (<= 9 reads) -> DESIGN.md + globals.css\nPostman -> docs/api-audit/*"] --> S2
 
-    S2["Step 2: Master Plan (1 Pass)\nOpenSpec feature list + Freeze shared layout & i18n namespaces"] --> S3
+    S2["Step 2: Master Plan (1 Pass)\nBusiness Rules & Screen->API Map + Ordered Feature List\nFreeze shared layout & i18n namespaces"] --> S3
 
-    S3["Step 3: Orchestrator + Subagents\n1 Feature = 1 Fresh Subagent\nLow Model (types, i18n, static, E2E, quick review)\nMedium Model (UI, forms, hooks, integration)"] --> S4
+    S3["Step 3: Orchestrator + Subagents\n1 Feature = 1 Fresh Subagent\nHydrogen Medium (easy tasks & normal features)\nNeon Medium (complex / big tasks & orchestration)"] --> S4
 
     S4["Step 4: Fast Gate\ntypecheck + lint + build + Playwright E2E\n1 Visual Check on key screens (Desktop/Mobile x AR/EN)"] --> S5
 
@@ -35,6 +35,7 @@ Everything below is **already wired** in `nextjs-storefront-starter` — never r
 - **i18n & RTL:** `next-intl` for `ar` (RTL) + `en` (LTR) with **split feature namespaces** (`messages/{locale}/{feature}.json`) so parallel agents never conflict.
 - **Data & Auth (Simple & Direct):** Native `fetch` via `lib/api/apiClient.ts` (client) + `lib/api/serverFetch.ts` (server) against `NEXT_PUBLIC_API_BASE_URL`, `js-cookie` session management (`lib/api/cookies.ts`), `proxy.ts` route protection, React Query, and unified toast (`lib/toast.ts`).
 - **Testing & Logs:** Playwright (`390x844`, `768x1024`, `1440x900`) + `.ai/` (`progress.log`, `test-results.log`, `checkpoint.json`).
+- **Quota Circuit-Breaker Hook (only hook needed):** `.agents/hooks.json` + `.agents/hooks/quota-guard.mjs` pauses cleanly on quota/rate-limit errors (`Stop`), blocks runaway calls while away (`PreInvocation`), saves an atomic `.ai/checkpoint.json`, and auto-unlocks on `/resume`, model switch, or cooldown expiry.
 
 ### Reusable `.md` Guides (Context Hygiene)
 Instead of rigid scripts that break when project names or routes change, the base stores lightweight, read-on-demand `.md` guides in `docs/agent-rules/`:
@@ -51,19 +52,18 @@ Instead of rigid scripts that break when project names or routes change, the bas
 
 ### Step 1: Feed Ground Truth (Day 0 — 1 Pass)
 Give the AI real data before writing a single feature:
-1. **Figma MCP (≤ 8 calls max):** Extract variables/tokens + 5 key screens → write `DESIGN.md` + map tokens to `app/globals.css`. **Detach Figma MCP immediately after.**
-2. **Postman Audit:** Hit real staging/dev endpoints → save live `200`/`201` & `4xx` JSON shapes into `docs/api-audit/`.
-3. **Compact BRD:** Write **one** dense `docs/BRD-ai.md` (business rules, status transitions, permissions, API-to-screen map). *(Only write a separate human BRD if the client asks.)*
+1. **Figma MCP (≤ 9 calls max):** Extract variables/tokens + anchor screens → write `DESIGN.md` + map tokens to `app/globals.css`. **Detach Figma MCP immediately after.**
+2. **Postman Audit:** Hit real staging/dev endpoints → save live `200`/`201` & `4xx` JSON shapes into `docs/api-audit/`. **Detach Postman MCP immediately after.**
 
 ### Step 2: Master Plan (1 Pass)
-- Create an ordered feature breakdown (via OpenSpec or a flat task list) grouped by independent features (`auth`, `home`, `catalog`, `cart`, `profile`, `notifications`).
+- Write **one** `docs/MASTER_PLAN.md` (or OpenSpec plan) starting with a short **Business Rules & Screen → API Map** section (only the glue logic not obvious from Figma or API Audit: guest vs. logged-in rules, key status transitions/payment callbacks, and ambiguous screen-to-endpoint mappings), followed by an ordered breakdown of independent features (`auth`, `home`, `catalog`, `cart`, `profile`, `notifications`).
 - **Freeze shared files first:** Register all feature translation namespaces in `i18n/request.ts`, build the shared Header/Footer shell, and commit to `main` before fanning out subagents.
 
 ### Step 3: Orchestrator + Subagents + Quick Review
 Skip complex external loop daemons — **subagents already give every task a 100% fresh context window**:
-- **Orchestrator (Medium model):** Picks the next feature, spawns a subagent with **minimal context** (only `AGENTS.md` + 1 rule file + that feature's API audit section + `DESIGN.md`), and tracks progress in `.ai/progress.log`.
-- **Subagents (Low or Medium model):** Build 1 isolated feature folder (`features/[name]/`) + its own `messages/{ar,en}/[name].json` + its route pages.
-- **Quick Review (Low model):** After each task, run a fast diff check (missing AR/EN keys, `React.FC`, hardcoded hex colors, missing `await params`, loading/error/empty states).
+- **Orchestrator (`Neon Medium`):** Picks the next feature, spawns a subagent with **minimal context** (only `AGENTS.md` + 1 rule file + that feature's API audit section + `DESIGN.md`), and tracks progress in `.ai/progress.log`.
+- **Subagents (`Hydrogen Medium` by default; `Neon Medium` for complex/big features):** Build 1 isolated feature folder (`features/[name]/`) + its own `messages/{ar,en}/[name].json` + its route pages.
+- **Quick Review (`Hydrogen Medium`):** After each task, run a fast diff check (missing AR/EN keys, `React.FC`, hardcoded hex colors, missing `await params`, loading/error/empty states).
 
 ### Step 4: Fast Verification Gate
 - **Code Gate:** `npm run typecheck`, `npm run lint`, and `npm run build` pass with 0 errors.
@@ -75,15 +75,14 @@ Skip complex external loop daemons — **subagents already give every task a 100
 
 ---
 
-## 4. Token-Saving Model Routing
+## 4. Token-Saving Model Routing (2-Model Rule)
 
-Use the cheapest model tier that reliably completes the task:
+We use **only 2 models** — `Hydrogen Medium` and `Neon Medium` (**no Pro tier**):
 
-| Task | Model Tier | Why |
+| Task | Model | Why |
 | :--- | :--- | :--- |
-| Translation JSONs (`ar`/`en`), TypeScript types from `docs/api-audit/`, static pages (About/Terms/Privacy), Playwright E2E boilerplate, quick per-task diff reviews | **Low / Lite** | Handles ~40–50% of total work at minimal credit cost |
-| Figma → `DESIGN.md`, Postman audit, `BRD-ai.md`, Master Plan (standard projects), Orchestrator, feature UI/hooks/forms, API wiring | **Medium (Balanced)** | Best speed-to-quality ratio for daily software-house delivery |
-| Complex payment/checkout state machines or hard-to-reproduce bugs | **High / Pro** | Reserve strictly for high-leverage architecture or tricky debugging |
+| Easy tasks & normal features: translation JSONs (`ar`/`en`), TypeScript types from `docs/api-audit/`, static pages (About/Terms/Privacy), standard CRUD/UI features, forms, hooks, Playwright E2E, quick per-task diff reviews | **Hydrogen Medium** | Default workhorse — handles ~75–80% of daily delivery at lowest credit cost |
+| Complex or big tasks: Day-0 Figma → `DESIGN.md`, Postman audit docs, Master Plan (with Business Rules & Screen→API Map), Orchestrator, complex auth/checkout/payment flows, hard-to-reproduce bugs | **Neon Medium** | High reasoning for architecture, cross-file coordination, and tricky logic without Pro credit burn |
 
 ### 5 Golden Rules to Cut Token Waste
 1. **Never dump all docs into a prompt** — pass only the 2–3 exact files the subagent needs.

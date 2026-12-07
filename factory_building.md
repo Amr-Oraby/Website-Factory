@@ -13,35 +13,26 @@ Tracks what is **already built** in this base repo (`nextjs-storefront-starter`)
 - [x] **Testing & Logs:** Playwright (`playwright.config.ts`) with Desktop (`1440x900`), Tablet (`768x1024`), and Mobile (`390x844`) viewports, verified smoke test (`e2e/tests/smoke.spec.ts` — 3/3 passed), and `.ai/` folder (`progress.log`, `test-results.log`, `checkpoint.json`).
 - [x] **OpenSpec & Agent Rules:** OpenSpec initialized (`openspec/config.yaml`, `openspec/specs/`, 6 OpenSpec skills in `.agents/skills/`), concise `AGENTS.md` (91 lines), and 6 read-on-demand guides in `docs/agent-rules/` (`api-and-auth.md`, `forms-and-validation.md`, `pages-and-filtering.md`, `ecommerce-features.md`, `core-modules.md`, `orchestrator-workflow.md`).
 - [x] **Lean Factory Plan:** Consolidated into [factory_plan.md](factory_plan.md).
-- [x] **MCPs Already Connected:** `github`, `postman-mcp-server`, `context7`.
+- [x] **MCPs Already Connected:** `github`, `postman-mcp-server`, `context7`, `figma_figma` (Starter plan, verified via `whoami`).
 
 ---
 
 ## 2. Not Done Yet — Automation Layer
 
 ### A. MCP Connections
-- [ ] **Figma MCP:** Install and connect the Figma plugin (`antigravity-plugins-partners/plugin/figma`) for Day 0 design extraction (`≤ 8` reads → `DESIGN.md` + `app/globals.css`).
+- [x] **Figma MCP:** Installed and connected (`antigravity-plugins-partners/plugin/figma` → `figma_figma`) for Day 0 design extraction (`≤ 8` reads → `DESIGN.md` + `app/globals.css`).
 
 ### B. Exact Output Templates / Shapes (`docs/templates/`)
-- [ ] **`DESIGN.md` template:** Standard sections for color tokens, typography scale, spacing/radii, shadows, component geometry, and RTL rules.
-- [ ] **`docs/api-audit/` templates:** Exact required shapes for the audit docs (`01-summary.md`, `02-endpoints.md`, `03-response-schemas.md`, `04-errors.md`, `05-auth-flows.md`).
-- [ ] **`docs/BRD-ai.md` template:** Business rules, status transitions, guest vs. logged-in permission matrix, and API-to-screen map.
-- [ ] **Master Plan / Task List template:** Standard fields per feature task (`feature`, `model_tier`, `files_to_read`, `files_to_edit`, `verification_steps`, `status`).
+- [x] **`DESIGN.md` template:** Created at `docs/templates/DESIGN.md` (Light-mode color tokens HEX+HSL, EN+AR typography scale, layout grid, radii/shadows, component geometry, RTL rules, iconography, screen-by-screen blueprints).
+- [x] **`docs/api-audit/` template:** Created at `docs/templates/API_AUDIT.md` (14 sections: overview, auth flow, global conventions, error catalog, localization, numerals/formats, enums, rate limits, file uploads, endpoint index, issues, blocked/gaps, danger zone, stack-generic frontend notes; feeds `docs/api-audit/README.md` + per-domain `endpoints/<folder>.md`).
 
 ### C. Reusable Lean Skills (Global or `.agents/skills/`)
-- [ ] `figma-to-design-md` — Enforces ≤ 8 Figma reads, generates `DESIGN.md` + `app/globals.css`, reminds to detach Figma MCP.
-- [ ] `postman-api-audit` — Runs Postman endpoints against staging/dev and fills `docs/api-audit/*`.
-- [ ] `brd-and-master-plan` — Turns client brief + `DESIGN.md` + `docs/api-audit/` into `docs/BRD-ai.md` + ordered feature plan + freezes shared namespaces.
-- [ ] `feature-builder` — Scaffolds `features/[name]/` (`types.ts`, `api.ts`, `hooks.ts`, `schemas.ts`, `components/`), adds AR + EN keys, wires `@/lib/toast`.
-- [ ] `visual-qa-check` — Captures Desktop (`1440px`) + Mobile (`390px`) in AR & EN for the 4–5 key screens and checks against `DESIGN.md`.
+- [x] `figma-to-design-md` — Created at `.agents/skills/figma-to-design-md/SKILL.md` (enforces 6–10 Figma reads max, generates `DESIGN.md` + wires Light-mode `app/globals.css` & fonts + guides pixel-perfect UI building & Figma MCP detach).
+- [x] `postman-api-audit` — Created at `.agents/skills/postman-api-audit/SKILL.md` + zero-dep `scripts/audit-runner.mjs` + `scripts/selftest.mjs` (verified 14/14 passing). MCP-first (`≤ 6` calls, `check-collection`, optional `fetch-collection`), two-layer Danger Zone guard, fixed staging OTP, resumable state, OpenAPI 3.1 + TS types + compact digests + `verify-docs`.
 
 ### D. Lightweight Scripts & Hooks
-- [ ] **`scripts/check-i18n.mjs`:** Fast Node script verifying every key in `messages/ar/*.json` matches `messages/en/*.json` (and wire `npm run check:i18n`).
-- [ ] **Post-edit quality/i18n hook:** Runs `check-i18n.mjs` and flags forbidden patterns (`React.FC`, missing `await params`).
-- [ ] **Pre-push / Stop gate hook:** Blocks declaring a task done unless `typecheck`, `lint`, and `build` pass with 0 errors.
-- [ ] **Figma call-budget guard hook:** Tracks Figma MCP calls and warns/stops before exceeding the free-tier budget.
+- [x] **Quota / Rate-Limit Circuit-Breaker Hook (only hook needed):** Created `.agents/hooks.json` + `.agents/hooks/quota-guard.mjs` + `.agents/quota-guard.config.example.json` + `.agents/hooks/quota-guard.test.mjs` (12/12 passing). Classifies `hard_quota` / `rate_limit` / `overloaded`, escalates transient errors (3 in 120s), pauses with `Retry-After` / cooldown + atomic locked `.ai/checkpoint.json` + log rotation, blocks runaway calls while away, and auto-unlocks on `/resume`, model switch, or cooldown expiry. *(Extra post-edit, pre-push, and Figma budget hooks dropped to stay lean.)*
 
 ### E. Model Routing Names & Final Packaging
-- [ ] **Map concrete model names in `factory_plan.md`:** Replace generic `Low` / `Medium` / `High` labels with your actual Antigravity tiers (`flash_lite`/`flash`, standard balanced `inherit`, `pro`).
+- [x] **Map concrete model names in `factory_plan.md`:** Updated to the 2-model rule (`Hydrogen Medium` for easy tasks & normal features, `Neon Medium` for complex/big tasks & orchestration — no Pro tier) across `factory_plan.md` and `docs/agent-rules/orchestrator-workflow.md`.
 - [ ] **Publish Template Repo:** Commit and push this base repo to your private `nextjs-storefront-starter` GitHub template repository.
-- [ ] **Package as Antigravity Plugin (optional final step):** Bundle the 5 lean skills + hooks + rule templates into `frontend-factory-plugin`.

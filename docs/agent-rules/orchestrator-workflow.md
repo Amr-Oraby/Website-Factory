@@ -20,7 +20,7 @@ Give every subagent a **tight, isolated brief** so it never wastes tokens readin
 
 ```text
 Role: Build `features/<name>/`
-Model: Low (for types/i18n/static/E2E) OR Medium (for interactive UI/forms/hooks)
+Model: Hydrogen Medium (easy tasks & normal features) OR Neon Medium (complex/big features only — no Pro)
 
 Read ONLY these files first:
 1. AGENTS.md
@@ -41,7 +41,7 @@ Done when:
 
 ---
 
-## 3. Quick Per-Task Review Checklist (Run on Low Model)
+## 3. Quick Per-Task Review Checklist (Run on Hydrogen Medium)
 
 After a subagent finishes, run a fast 30-second check before committing:
 - [ ] Every `t("...")` key exists in **both** `messages/ar/<feature>.json` and `messages/en/<feature>.json`.
@@ -54,7 +54,7 @@ After a subagent finishes, run a fast 30-second check before committing:
 
 ## 4. On-Demand Script & Hook `.md` Templates
 
-Instead of maintaining brittle static scripts across projects, ask a **Low** model to generate them only when needed:
+Instead of maintaining brittle static scripts across projects, ask **Hydrogen Medium** to generate them only when needed:
 
 ### A. Dev Server Health Check (`scripts/init-env.ps1`)
 > Generate a PowerShell script that starts `npm.cmd run dev` in the background, polls `http://127.0.0.1:3000/en` and `/ar` until HTTP 200 (timeout 60s), and prints ready status.

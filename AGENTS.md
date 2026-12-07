@@ -18,7 +18,7 @@ Do **not** load every rule file upfront. Inspect the current task and read **onl
 | Delegating features to subagents, model routing, or quick task reviews | [docs/agent-rules/orchestrator-workflow.md](docs/agent-rules/orchestrator-workflow.md) |
 | Visual design, tokens, typography, or RTL rules (if present) | `DESIGN.md` (takes precedence for UI/styling) |
 | Backend endpoints & live JSON schemas (if present) | `docs/api-audit/` |
-| Business rules & state transitions (if present) | `docs/BRD-ai.md` |
+| Master plan, business rules & screen→API map (if present) | `docs/MASTER_PLAN.md` |
 | Active specs, task state, & logs | `openspec/`, `feature_list.json`, `.ai/progress.log` |
 
 ---

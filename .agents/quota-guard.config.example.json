@@ -1,0 +1,36 @@
+{
+  "cooldownSeconds": {
+    "rate_limit": 60,
+    "overloaded": 30,
+    "hard_quota": 3600
+  },
+  "escalation": {
+    "threshold": 3,
+    "windowSeconds": 120,
+    "maxCooldownSeconds": 900
+  },
+  "extraPatterns": {
+    "hard_quota": [],
+    "rate_limit": [],
+    "overloaded": []
+  },
+  "fallbackModels": [
+    "hydrogen-medium",
+    "neon-medium"
+  ],
+  "resumeCommands": [
+    "/resume",
+    "/unlock",
+    "resume",
+    "unlock"
+  ],
+  "maxLogBytes": 262144,
+  "notify": {
+    "enabled": false,
+    "webhookEnv": "QUOTA_GUARD_WEBHOOK_URL",
+    "telegramBotTokenEnv": "QUOTA_GUARD_TELEGRAM_BOT_TOKEN",
+    "telegramChatIdEnv": "QUOTA_GUARD_TELEGRAM_CHAT_ID",
+    "desktop": false,
+    "timeoutMs": 3000
+  }
+}

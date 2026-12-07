@@ -1,33 +1,32 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
-import { Button } from "@/components/ui/button";
+import { HomeHeroSection } from "@/features/home/components/HomeHeroSection";
+import { generateHomeMetadata } from "@/features/home/seo";
+import { getAlternateLocale } from "@/features/home/utils";
 
 interface HomePageProps {
   params: Promise<{ locale: string }>;
+}
+
+export async function generateMetadata({
+  params,
+}: HomePageProps): Promise<Metadata> {
+  const { locale } = await params;
+  return generateHomeMetadata(locale);
 }
 
 export default async function HomePage({ params }: HomePageProps) {
   const { locale } = await params;
   const t = await getTranslations("home");
   const tCommon = await getTranslations("common");
-  const nextLocale = locale === "ar" ? "en" : "ar";
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-4xl flex-col items-center justify-center gap-6 px-6 py-16 text-center">
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-        {t("title")}
-      </h1>
-      <p className="max-w-xl text-base text-muted-foreground sm:text-lg">
-        {t("subtitle")}
-      </p>
-      <div className="flex flex-wrap items-center justify-center gap-3">
-        <Button size="lg">{t("cta")}</Button>
-        <Button variant="outline" size="lg" asChild>
-          <Link href="/" locale={nextLocale}>
-            {tCommon("switchLanguage")}
-          </Link>
-        </Button>
-      </div>
-    </main>
+    <HomeHeroSection
+      title={t("title")}
+      subtitle={t("subtitle")}
+      ctaLabel={t("cta")}
+      switchLanguageLabel={tCommon("switchLanguage")}
+      nextLocale={getAlternateLocale(locale)}
+    />
   );
 }
