@@ -14,11 +14,14 @@ Do **not** load every rule file upfront. Inspect the current task and read **onl
 | Building forms (`react-hook-form`, `zod`, `FormData` file uploads) | [docs/agent-rules/forms-and-validation.md](docs/agent-rules/forms-and-validation.md) |
 | Composing pages, URL filters/sorting/pagination, UI/RTL, or SEO | [docs/agent-rules/pages-and-filtering.md](docs/agent-rules/pages-and-filtering.md) |
 | **ONLY if** project has e-commerce flows (`cart`, `wishlist`, `checkout`, `orders`, `coupons`) | [docs/agent-rules/ecommerce-features.md](docs/agent-rules/ecommerce-features.md) |
+| **ONLY if** project has hosted payment gateways, verification loops, or wallets | [docs/agent-rules/payments-and-wallet.md](docs/agent-rules/payments-and-wallet.md) |
+| **ONLY if** project has Socket.IO real-time rooms or FCM Web Push notifications | [docs/agent-rules/realtime-and-push.md](docs/agent-rules/realtime-and-push.md) |
 | Building core modules (`auth`, `home`, `catalog`, `cart`/`payments`, `profile`, `notifications`) | [docs/agent-rules/core-modules.md](docs/agent-rules/core-modules.md) |
 | Delegating features to subagents, model routing, or quick task reviews | [docs/agent-rules/orchestrator-workflow.md](docs/agent-rules/orchestrator-workflow.md) |
 | Visual design, tokens, typography, or RTL rules (if present) | `DESIGN.md` (takes precedence for UI/styling) |
 | Backend endpoints & live JSON schemas (if present) | `docs/api-audit/` |
-| Master plan, business rules & screen→API map (if present) | `docs/MASTER_PLAN.md` |
+| Master plan, staged backend roadmap & screen→API map (if present) | `docs/MASTER_PLAN.md`, `docs/BACKEND_INTEGRATION_ROADMAP.md` |
+| Human-friendly architecture & feature onboarding guides (if present) | `docs/guides/` (template: `docs/templates/FEATURE_GUIDE.md`) |
 | Active specs, task state, & logs | `openspec/`, `feature_list.json`, `.ai/progress.log` |
 
 ---
