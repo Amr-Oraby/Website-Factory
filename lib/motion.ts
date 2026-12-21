@@ -7,6 +7,11 @@ export const DEFAULT_TRANSITION: Transition = {
   ease: [0.22, 1, 0.36, 1],
 };
 
+export const SCROLL_REVEAL_VIEWPORT = {
+  once: true,
+  amount: 0.15,
+} as const;
+
 export const fadeIn: Variants = {
   hidden: { opacity: 0 },
   visible: {
@@ -42,3 +47,6 @@ export const staggerContainer: Variants = {
     },
   },
 };
+
+export const scrollRevealContainer: Variants = staggerContainer;
+export const scrollRevealItem: Variants = fadeInUp;

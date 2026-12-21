@@ -4,9 +4,22 @@ import {
   clearAuthSession,
   getOrCreateGuestToken,
   getToken,
+  getUserData,
+  setAuthSession,
 } from "./cookies";
 
+export const APP_AUTH_EVENT = "app-auth-change";
+
 let isRedirectingToLogin = false;
+let refreshPromise: Promise<string | null> | null = null;
+
+function isAuthEndpointExempt(endpoint: string): boolean {
+  return (
+    endpoint.includes("auth/login") ||
+    endpoint.includes("auth/logout") ||
+    endpoint.includes("auth/token/refresh")
+  );
+}
 
 function getBaseUrl(): string {
   const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
@@ -27,7 +40,7 @@ function getActiveLocale(): string {
 
 function handleUnauthorized(endpoint: string) {
   if (isRedirectingToLogin) return;
-  if (endpoint.includes("auth/login") || endpoint.includes("auth/logout")) {
+  if (isAuthEndpointExempt(endpoint)) {
     return;
   }
 
@@ -55,6 +68,70 @@ function appendGuestToken(endpoint: string, guestToken: string): string {
   }
   const qs = params.toString();
   return qs ? `${pathname}?${qs}` : pathname;
+}
+
+export interface RefreshTokenOptions {
+  /** Relative refresh endpoint path (default: "auth/token/refresh"). */
+  endpoint?: string;
+  /** Optional JSON body (e.g., { device_token, type: "web" }). */
+  body?: Record<string, unknown>;
+}
+
+/**
+ * Single-flight token refresh: concurrent callers share one in-flight refresh request.
+ * On success, updates session cookies and dispatches APP_AUTH_EVENT; on failure, returns null.
+ */
+export async function refreshAccessToken(
+  options?: RefreshTokenOptions
+): Promise<string | null> {
+  if (refreshPromise) return refreshPromise;
+
+  refreshPromise = (async () => {
+    try {
+      const token = getToken();
+      if (!token) return null;
+
+      const cleanEndpoint = (options?.endpoint ?? "auth/token/refresh").replace(
+        /^\/+/,
+        ""
+      );
+
+      const response = await fetch(`${getBaseUrl()}/${cleanEndpoint}`, {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Accept-Language": getActiveLocale(),
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        ...(options?.body ? { body: JSON.stringify(options.body) } : {}),
+      });
+
+      if (!response.ok) return null;
+
+      const payload = (await response.json().catch(() => null)) as {
+        data?: { token?: string };
+        token?: string;
+      } | null;
+
+      const newToken = payload?.data?.token ?? payload?.token;
+      if (!newToken) return null;
+
+      setAuthSession(newToken, getUserData() ?? undefined);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event(APP_AUTH_EVENT));
+      }
+      return newToken;
+    } catch {
+      return null;
+    }
+  })();
+
+  try {
+    return await refreshPromise;
+  } finally {
+    refreshPromise = null;
+  }
 }
 
 export interface ApiClientOptions extends Omit<RequestInit, "body"> {
@@ -86,7 +163,8 @@ export async function apiClient<T>(
   // 1. Set default JSON & active <html lang> headers
   const headers = new Headers(customHeaders);
 
-  const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
+  const isFormData =
+    typeof FormData !== "undefined" && body instanceof FormData;
   const isUrlSearchParams = body instanceof URLSearchParams;
 
   if (!headers.has("Accept")) {
