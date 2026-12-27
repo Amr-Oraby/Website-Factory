@@ -31,6 +31,8 @@ Do **not** load every rule file upfront. Inspect the current task and read **onl
 - **Simplicity first:** Write straightforward, readable code. No unnecessary abstractions or over-engineering.
 - **Server by default:** Pages are Server Components by default. Use `"use client"` only on small interactive islands, never the whole page.
 - **Functional components only:** Always use `export function MyComponent(props: MyProps)`. Never use `React.FC` or `React.FunctionComponent`.
+- **UI-First `mock.ts` → Staged Backend:** During UI phases (Phases 0–2), keep typed placeholder data in `features/[name]/mock.ts` (never hardcoded inline in JSX) so Phase 4 swaps `mock.ts` → real `api.ts`/`hooks.ts`/`serverFetch` in difficulty order (Public → Auth → Profile → Core Business) with zero UI rewrites.
+- **3-Tier Responsive (`340px` Small / Medium / Big) & `shadcn/ui` Carousel:** Build responsive while coding across Small (`340px+`, 2-col card grids), Medium (`md`, 3-col card grids), and Big (`lg`/`xl`, max 3–5 cols per design), each with its own font sizes, paddings, and gaps. Use **`shadcn/ui` Carousel** (`components/ui/carousel.tsx`, RTL-aware) for all horizontal side-by-side card rows.
 - **Never guess backend data:** Always verify real endpoints and JSON response shapes (from `docs/api-audit/` or Postman) before writing types or API code.
 - **Next.js 15+ async params:** Page `params` and `searchParams` are Promises and MUST be awaited (`const { id } = await params;`).
 - **Motion:** Use `framer-motion` presets from `@/lib/motion` or CSS transitions; respect `prefers-reduced-motion`.
@@ -44,6 +46,7 @@ Every feature lives in `features/[feature-name]/` (e.g., `auth`, `profile`, `hom
 ```text
 features/[feature-name]/
 ├── components/     # Feature-specific UI components
+├── mock.ts         # Typed mock data for UI-first Phases 0-2 (replaced in Phase 4)
 ├── api.ts          # API functions via apiClient (omit for unauthenticated server features)
 ├── hooks.ts        # React Query hooks (omit for unauthenticated server features)
 ├── types.ts        # Exact backend & component types (always required)

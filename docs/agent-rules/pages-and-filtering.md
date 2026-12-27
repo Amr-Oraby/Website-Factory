@@ -1,16 +1,17 @@
 # Pages, Filtering, UI & SEO Rules (Read On Demand)
 
-> **When to read:** Creating or refactoring pages, URL filters/sorting/pagination, UI components, RTL layouts, or SEO metadata.
+> **When to read:** Creating or refactoring pages, URL filters/sorting/pagination, UI components, 3-tier responsive grids, `shadcn/ui` Carousels, RTL layouts, or SEO metadata.
 > **Note:** If `DESIGN.md` exists in the repo root, read it first — its tokens, component styles, and RTL/directionality strategy take precedence for visual implementation.
 
 ---
 
-## 1. Page Composition & Server vs. Client Split
+## 1. Page Composition, UI-First `mock.ts` & Server vs. Client Split
 
-- Keep page files (`app/[locale]/.../page.tsx`) thin: fetch data (if Server Component), then compose section components.
+- Keep page files (`app/[locale]/.../page.tsx`) thin: fetch data (from `features/[name]/mock.ts` in Phases 0–2, or via `serverFetch` in Phase 4+), then compose section components.
+- **UI-First `mock.ts` Rule:** Never hardcode mock arrays inline inside JSX. Keep mock datasets in `features/[name]/mock.ts` typed via `features/[name]/types.ts` and pass data into UI components as props so Phase 4 swaps `mock.ts` → `api.ts` / `hooks.ts` / `serverFetch` with zero UI rewrites.
 - Split UI into small, focused components, but don't over-split. If a page imports more than ~6–8 components, group related ones into a section component (e.g., `ProductInfoSection`).
 - Keep reusable cards and lists in the feature that owns them.
-- Never mark an entire page `"use client"` because one part is interactive; extract only the interactive piece into a Client Component and pass initial server data as props.
+- Never mark an entire page `"use client"` because one part is interactive; extract only the interactive piece (e.g., Carousel, Filter Drawer, Form) into a Client Component and pass initial server data as props.
 - Client components needing live/updating data should use the feature's React Query hooks.
 
 ---
@@ -25,12 +26,16 @@
 
 ---
 
-## 3. UI, Styling & RTL
+## 3. 3-Tier Responsive Grids, `shadcn/ui` Carousels & RTL
 
-- Use `components/ui/` primitives (`Button`, `Card`, `Dialog`, `Input`, `Select`, etc.) and `lucide-react` icons.
-- Design mobile-first with responsive grids (e.g., `grid-cols-2 md:grid-cols-3 lg:grid-cols-4`).
-- Use `next/image` for all content/product/listing images with proper `alt`, `sizes`, and placeholder handling.
-- **RTL / LTR:** Default to logical CSS properties (`ms-`, `me-`, `ps-`, `pe-`, `text-start`) unless the project's `DESIGN.md` specifies otherwise.
+- Use `components/ui/` primitives (`Button`, `Card`, `Carousel`, `Dialog`, `Input`, `Select`, etc.) and `lucide-react` icons.
+- **3-Tier Responsive System (Down to `340px`):** Build responsive while coding with dedicated font sizes, paddings, gaps, and spacing for every tier:
+  - **Small (`340px` – `767px`):** **2 columns** (`grid-cols-2`, compact padding & `gap-3`, zero horizontal overflow at `340px`).
+  - **Medium (`768px` – `1023px`):** **3 columns** (`md:grid-cols-3`, `md:gap-4`, tablet spacing).
+  - **Big (`≥ 1024px` / `xl`):** **Max columns per design (`3`, `4`, or `5` cols)** (`lg:grid-cols-4` or `xl:grid-cols-5`, exact Figma desktop spacing).
+- **Horizontal Card Rows = `shadcn/ui` Carousel:** For all side-by-side card showcases/sliders (Featured Products/Courses, Categories, Consultants, Testimonials, Related Items), use **`shadcn/ui` Carousel** (`components/ui/carousel.tsx` backed by `embla-carousel-react`) with RTL direction (`opts={{ direction: locale === "ar" ? "rtl" : "ltr", align: "start" }}`) and responsive slide sizing (`basis-1/2` Small, `md:basis-1/3` Medium, `lg:basis-1/4` or `xl:basis-1/5` Big).
+- Use `next/image` (or local `/images/*` assets with explicit `width`/`height` and `alt`) with proper responsive `sizes`.
+- **RTL / LTR:** Default to logical CSS properties (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `text-end`). Mirror directional arrows/chevrons with `rtl:rotate-180`; never mirror logos, currency marks, checkmarks, or search icons.
 
 ---
 
