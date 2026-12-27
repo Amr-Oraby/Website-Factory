@@ -35,7 +35,11 @@
   - **Big (`≥ 1024px` / `xl`):** **Max columns per design (`3`, `4`, or `5` cols)** (`lg:grid-cols-4` or `xl:grid-cols-5`, exact Figma desktop spacing).
 - **Horizontal Card Rows = `shadcn/ui` Carousel:** For all side-by-side card showcases/sliders (Featured Products/Courses, Categories, Consultants, Testimonials, Related Items), use **`shadcn/ui` Carousel** (`components/ui/carousel.tsx` backed by `embla-carousel-react`) with RTL direction (`opts={{ direction: locale === "ar" ? "rtl" : "ltr", align: "start" }}`) and responsive slide sizing (`basis-1/2` Small, `md:basis-1/3` Medium, `lg:basis-1/4` or `xl:basis-1/5` Big).
 - Use `next/image` (or local `/images/*` assets with explicit `width`/`height` and `alt`) with proper responsive `sizes`.
-- **RTL / LTR:** Default to logical CSS properties (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `text-end`). Mirror directional arrows/chevrons with `rtl:rotate-180`; never mirror logos, currency marks, checkmarks, or search icons.
+- **Strict Bilingual RTL / LTR Parity (`ar` + `en`) on Every Component:**
+  - Always use **valid Tailwind v4 logical utilities**: `ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `text-end`, `border-s`, `border-e`, `rounded-ss-`, `rounded-se-`, `rounded-es-`, `rounded-ee-`. Never use physical `ml-`/`mr-`/`pl-`/`pr-`/`left-`/`right-`/`text-left`/`text-right` or invalid shorthand like `rounded-te-`.
+  - Wrap the app in Radix `DirectionProvider` (`dir={locale === "ar" ? "rtl" : "ltr"}`) so drawers, modals, tabs, and menus mirror cleanly.
+  - **Mirror directional icons AND directional hero/banner/editorial images** (`rtl:-scale-x-100` or `ltr:-scale-x-100` depending on source asset orientation) when changing locale so subjects always face the text in both `ar` and `en`. Never mirror logos, text-bearing graphics, currency marks, checkmarks, stars, or search icons.
+  - Wrap phone numbers, emails, and numeric codes in `dir="ltr"` with `tabular-nums`, and verify **both `/ar` and `/en`** after every component/page change.
 
 ---
 

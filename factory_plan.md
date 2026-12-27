@@ -71,6 +71,13 @@ Every page, section, and card defines explicit **font sizes, paddings, gaps, and
 ### C. Horizontal Card Rows = `shadcn/ui` Carousel
 - Whenever cards appear side-by-side in a horizontal showcase/slider row (Featured Products/Courses, Categories, Consultants, Testimonials, Related Items), **always use the `shadcn/ui` Carousel** (`components/ui/carousel.tsx` via `embla-carousel-react` with `opts={{ direction: isRtl ? "rtl" : "ltr", align: "start" }}`), sized cleanly for Small (`2` visible / `basis-1/2`), Medium (`3` visible / `md:basis-1/3`), and Big (`3–5` visible / `lg:basis-1/4` or `xl:basis-1/5`).
 
+### D. Strict Bilingual RTL/LTR Parity (`ar` + `en`) at Every Step
+- Every project supports **Arabic (`ar`, `dir="rtl"`)** and **English (`en`, `dir="ltr"`)** as first-class citizens — never bolt RTL on at the end.
+- **Logical CSS only:** Always use `ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `text-end`, `border-s`/`border-e`, and logical corners (`rounded-ss-`, `rounded-se-`, `rounded-es-`, `rounded-ee-`).
+- **Direction-aware primitives:** Wrap `AppProviders` in Radix `DirectionProvider` (`dir={dir}`) so every `Sheet`, `Dialog`, `Select`, `DropdownMenu`, `Tabs`, and `Carousel` flips automatically.
+- **Mirror directional icons AND big hero/banner images on locale switch:** Flip arrows/chevrons (`rtl:rotate-180`) AND directional hero/CTA/editorial person & illustration images (`rtl:-scale-x-100` or `ltr:-scale-x-100`) so subjects always face the headline/copy in both locales. Never flip logos, text-bearing images, currency icons, checkmarks, stars, or search icons.
+- **Verify both locales on every step:** Inspect `/ar` (RTL) and `/en` (LTR) across Small (`340px`), Medium (`768px`), and Big (`1440px`) before marking any page done.
+
 ---
 
 ## 4. The 6-Phase Per-Project Playbook
